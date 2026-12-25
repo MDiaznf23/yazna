@@ -1,0 +1,6 @@
+/build/
+/yazna
+/yazna-debug
+# makepkg
+/packaging/*
+!/packaging/PKGBUILD
