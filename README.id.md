@@ -132,7 +132,7 @@ Message bawaan: `reload`, `quit`, `stats`.
 | `tray { size = 18, gap = 8 }` | System tray, cukup satu. Jumlah icon: `y.wm.tray` |
 | `bar`, `arc` | Progress. `value` 0..1, `fg` warna isi, `bg` warna track, `thickness` untuk arc |
 | `graph { points = 60 }` | Grafik. `node:set("push", 0.4)` menambah satu titik |
-| `canvas { draw = fn }` | Custom drawing, lihat panduan |
+| `canvas { draw = fn }` | Custom drawing, lihat [panduan](docs/panduan.md#4-custom-drawing) |
 | `scroll { max_height = 300 }`, `grid { columns = 3 }` | Konten yang bisa di-scroll, kolom dengan lebar sama |
 | `spacer()` / `spacer(px)` | Ruang kosong |
 

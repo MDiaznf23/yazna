@@ -1,43 +1,51 @@
+<div align="right"><a href="guide.md">English</a> · <b>Bahasa Indonesia</b></div>
+
 # Membuat widget sendiri
 
-Semua di Yazna dibangun dari empat hal: **node** (kotak, teks, kanvas, ...), **state**, **window**, dan **sumber data**. Bar, dock, launcher, sampai layar kunci hanyalah kombinasi keempatnya.
+Semua di Yazna dibangun dari empat hal: **node** (box, teks, canvas, ...), **state**, **window**, dan **data source**. Bar, dock, launcher, sampai lock screen cuma kombinasi dari keempatnya.
 
-Cara belajar tercepat: jalankan `yazna -c examples/galeri.lua`, ubah filenya, simpan, lihat hasilnya.
+Cara belajar paling cepat: jalankan `yazna -c examples/galeri.lua`, edit file-nya, simpan, lalu lihat apa yang berubah.
 
-## 1. Komponen = fungsi biasa
+![Galeri widget](images/widgets.png)
+
+## 1. Component cuma function biasa
 
 ```lua
--- ~/.config/yazna/widget/tombol.lua
+-- ~/.config/yazna/widget/button.lua
 local y = yazna
-return function(label, aksi)
+return function(label, action)
   return y.row { padding = { 7, 14 }, radius = 8, bg = "#2a2e38", transition = 120,
-    hover = { bg = "#3a3f4c" }, on_click = aksi, y.text { text = label } }
+    hover = { bg = "#3a3f4c" }, on_click = action, y.text { text = label } }
 end
 ```
 
 ```lua
 -- config.lua
-local tombol = require "widget.tombol"
-y.panel { height = 32, tombol("Terminal", function() y.exec("alacritty") end) }
+local y = yazna
+local button = require "widget.button"
+y.panel { height = 32, button("Terminal", function() y.exec("alacritty") end) }
 ```
 
-File di subfolder ikut memicu muat ulang otomatis.
+File di dalam subfolder juga memicu auto-reload.
 
 ## 2. Pilih jenis window
 
-| Mau membuat | Pakai |
+| Mau bikin | Pakai |
 |---|---|
-| bar, dock | `y.panel` |
-| menu, launcher, panel yang tertutup saat klik di luar | `y.popup` |
-| OSD, notifikasi, widget desktop | `y.overlay` (`layer = "below"`, `click_through = true`) |
-| aplikasi kecil yang dikelola WM | `y.window` |
-| layar kunci | `y.lock_screen` di `lock.lua` |
+| Bar atau dock | `y.panel` |
+| Menu, launcher, atau panel yang tertutup saat klik di luar | `y.popup` |
+| OSD, notifikasi, atau widget desktop | `y.overlay` (`layer = "below"`, `click_through = true`) |
+| Aplikasi kecil yang diatur window manager | `y.window` |
+| Lock screen | `y.lock_screen` di `lock.lua` |
 
-## 3. Tata letak
+## 3. Layout
 
-`row` dan `column` untuk hampir semuanya, `grow = 1` untuk mengisi sisa ruang, `stack` untuk menumpuk. Di dalam `stack`, anak ditempatkan dengan `place` (`fill`, `center`, `top-left`, ...) atau posisi bebas `x` dan `y`. `grid { columns = 3 }` untuk kolom sama lebar, `scroll { max_height = 300 }` untuk isi yang panjang.
+- `row` dan `column` cukup untuk hampir semuanya. `grow = 1` mengisi sisa ruang.
+- `stack` menumpuk child di atas satu sama lain. Atur posisinya dengan `place` (`fill`, `center`, `top-left`, ...) atau bebas dengan `x` dan `y`.
+- `grid { columns = 3 }` membuat kolom dengan lebar sama.
+- `scroll { max_height = 300 }` untuk konten yang panjang.
 
-## 4. Gambar bebas
+## 4. Custom drawing
 
 ```lua
 y.canvas { width = 120, height = 120, draw = function(c, w, h)
@@ -47,122 +55,132 @@ y.canvas { width = 120, height = 120, draw = function(c, w, h)
 end }
 ```
 
-State yang dibaca di dalam `draw` dilacak: kanvas ini digambar ulang hanya saat CPU berubah.
+State yang dibaca di dalam `draw` akan di-track, jadi canvas ini hanya digambar ulang saat pemakaian CPU berubah.
 
-Metode kanvas: `move_to line_to curve_to rect rrect arc circle close new_path` · `fill stroke clip paint` · `color linear radial` · `line_width cap join dash operator` · `translate rotate scale save restore` · `text image`. Sudut dalam derajat.
+Method canvas: `move_to line_to curve_to rect rrect arc circle close new_path` · `fill stroke clip paint` · `color linear radial` · `line_width cap join dash operator` · `translate rotate scale save restore` · `text image`. Sudut dalam derajat.
 
-## 5. Gerak
+## 5. Animasi
 
-- `transition = 200` + `easing = "out|in|in-out|linear|back|spring"` untuk perubahan properti, termasuk `rotate scale shift_x shift_y x y`.
-- `y.animate { from, to, duration, easing, loop, on = function(v) end }` untuk hal lain, misalnya kanvas.
+- `transition = 200` + `easing = "out|in|in-out|linear|back|spring"` memberi animasi saat property berubah, termasuk `rotate scale shift_x shift_y x y`.
+- `y.animate { from, to, duration, easing, loop, on = function(v) end }` untuk hal lain, misalnya canvas.
 
-Animasi `loop` memakai CPU terus. Di laptop lama, batasi ke popup yang hanya terbuka sebentar.
+Animasi `loop` terus memakai CPU. Di laptop lama, pakai hanya di popup yang terbuka sebentar.
 
-## 6. Sambungkan ke data apa pun
+## 6. Sambungkan ke data source apa pun
 
-| Sumber | Pakai |
+| Source | Pakai |
 |---|---|
-| perintah sekali jalan | `y.spawn("cmd", fn)` |
-| program yang terus menulis | `y.listen("cmd", fn)` |
-| program dua arah | `y.process { cmd, on_line, on_exit }` lalu `:send(teks)` |
-| socket (mpd, bspwm, ...) | `y.socket(path, fn)` |
-| file yang berubah | `y.watch(path, fn)` + `y.read(path)` |
+| Command yang jalan sekali | `y.spawn("cmd", fn)` |
+| Program yang terus mengeluarkan output | `y.listen("cmd", fn)` |
+| Program yang juga perlu dikirimi input | `y.process { cmd, on_line, on_exit }`, lalu `:send(text)` |
+| Socket (mpd, bspwm, ...) | `y.socket(path, fn)` |
+| File yang berubah | `y.watch(path, fn)` + `y.read(path)` |
 | D-Bus | `y.bus.call`, `y.bus.on`, `y.bus.own` |
 | i3 | `y.i3.cmd`, `y.i3.on("window", fn)` |
-| internet | `y.spawn("curl -s ...", function(out) y.json.decode(out) end)` |
+| Internet | `y.spawn("curl -s ...", function(out) y.json.decode(out) end)` |
 
-Simpan hasilnya ke `y.state`, dan widget yang membacanya akan ikut berubah.
+Simpan hasilnya ke `y.state`, dan semua widget yang membacanya akan update sendiri.
 
-## 7. Ikon SVG
+## 7. Icon SVG
 
 ```lua
-y.svg("wifi-4", 20, { fg = "#ffcc00" })                         -- ~/.config/yazna/icons/wifi-4.svg, diwarnai fg
-y.svg(function() return s.nyala and "volume-high" or "volume-off" end, 20)
-y.svg("logo", 24, { tint = false })                             -- warna asli dari file
+local s = y.state { on = true }
+y.svg("wifi-4", 20, { fg = "#ffcc00" })                         -- ~/.config/yazna/icons/wifi-4.svg, diwarnai dengan fg
+y.svg(function() return s.on and "volume-high" or "volume-off" end, 20)
+y.svg("logo", 24, { tint = false })                             -- pakai warna asli file-nya
 ```
 
-Taruh file `.svg` apa pun di `icons/`, lalu panggil namanya tanpa akhiran. Untuk mengganti ikon bawaan, timpa filenya.
-`y.icon("firefox", 24)` berbeda: itu ikon aplikasi dari tema ikon (Tela, Papirus).
+Taruh file `.svg` apa pun di `icons/`, lalu panggil namanya tanpa ekstensi. Untuk mengganti icon bawaan, tambahkan file dengan nama yang sama.
 
-## 8. Backend dengan Python
+`y.icon("firefox", 24)` berbeda: itu mengambil icon aplikasi dari icon theme kamu (Tela, Papirus).
 
-Yang sudah bawaan (window, workspace, notifikasi, media, volume, baterai, tray) tidak butuh skrip. Untuk yang lain, cetak satu JSON per baris, seperti `deflisten` di Eww.
+## 8. Backend Python
+
+Window, workspace, notifikasi, media, volume, baterai, dan tray sudah built-in, jadi tidak butuh script. Untuk yang lain, print satu JSON object per baris, seperti `deflisten` di Eww.
 
 ```python
-# ~/.config/yazna/skrip/suhu.py
+# ~/.config/yazna/scripts/temp.py
 import json, time
 while True:
-    suhu = int(open("/sys/class/thermal/thermal_zone0/temp").read()) // 1000
-    print(json.dumps({"suhu": suhu}), flush=True)      # flush wajib
+    temp = int(open("/sys/class/thermal/thermal_zone0/temp").read()) // 1000
+    print(json.dumps({"temp": temp}), flush=True)      # flush wajib
     time.sleep(5)
 ```
 
 ```lua
-local s = y.state { suhu = 0 }
-y.listen("python3 " .. CONFIG_DIR .. "/skrip/suhu.py", function(baris)
-  local d = y.json.decode(baris)
-  if d then s.suhu = d.suhu end
+local s = y.state { temp = 0 }
+y.listen("python3 " .. CONFIG_DIR .. "/scripts/temp.py", function(line)
+  local d = y.json.decode(line)
+  if d then s.temp = d.temp end
 end)
-y.text { text = function() return s.suhu .. "°C" end }          -- berubah sendiri
+y.text { text = function() return s.temp .. "°C" end }          -- update sendiri
 ```
 
-Dua arah: `local p = y.process { cmd = "python3 ...", on_line = fn }`, lalu `p:send("halo\n")`. Baris baru ditulis sendiri.
-Skripnya ikut berhenti saat Yazna berhenti atau memuat ulang. Tiap proses Python memakan sekitar 10 MB, jadi untuk hal kecil lebih hemat menulisnya di Lua.
+- Kalau perlu kirim input juga: `local p = y.process { cmd = "python3 ...", on_line = fn }`, lalu `p:send("hello\n")`. Newline-nya kamu tulis sendiri.
+- Script-nya ikut berhenti saat Yazna ditutup atau reload.
+- Tiap proses Python memakan sekitar 10 MB, jadi untuk hal kecil lebih hemat ditulis di Lua.
 
-## 9. Kartu hover dan pratinjau window
+## 9. Hover card dan window preview
 
 ```lua
-local preview = y.window_preview        -- ambil di awal config, supaya window yang diminimize tetap punya gambar
-local kartu = y.hover_card { delay = 400, side = "top", build = function(w)
+local preview = y.window_preview        -- ambil di awal config, supaya window yang di-minimize tetap punya gambar
+local card = y.hover_card { delay = 400, side = "top", build = function(w)
   return y.column { bg = "#16181d", radius = 10, padding = 8, gap = 6, y.text { text = w.title }, preview(w.id, 220, 130) }
 end }
 -- di widget mana pun:
---   on_enter = function(e) kartu:enter(e.node, w) end, on_leave = function() kartu:leave() end
+--   on_enter = function(e) card:enter(e.node, w) end, on_leave = function() card:leave() end
 ```
 
-Pratinjau butuh compositor (fastcompmgr, picom). Tanpa itu `y.window_has_preview(w.id)` bernilai false; tampilkan ikonnya saja.
-Contoh lengkap: `taskbar.lua` di config openbox (satu ikon per aplikasi, seperti Windows).
+Preview butuh compositor (fastcompmgr, picom). Tanpa compositor, `y.window_has_preview(w.id)` bernilai false, jadi tampilkan icon aplikasinya saja.
 
-### File yang diseret dari aplikasi lain
+Contoh lengkapnya ada di [`taskbar.lua`](https://github.com/MDiaznf23/openbox-dynamic/blob/main/.config/yazna/taskbar.lua) milik openbox-dynamic: satu icon per aplikasi, dengan live preview.
 
-`on_drag_over = function(e) end` dan `on_drag_away = function(e) end` dipanggil saat file dari aplikasi lain melewati widget. Event hover biasa tidak datang selama menyeret. File-nya sendiri tidak diterima Yazna; gunanya misalnya memunculkan window tujuan, seperti di `taskbar.lua`.
+### File yang di-drag dari aplikasi lain
 
-## 10. Contoh utuh: catatan cepat
+`on_drag_over = function(e) end` dan `on_drag_away = function(e) end` dipanggil saat file dari aplikasi lain di-drag di atas widget. Event hover biasa tidak masuk selama drag berlangsung.
+
+Yazna tidak menerima file-nya. Gunanya misalnya untuk memunculkan window tujuan ke depan, seperti yang dilakukan `taskbar.lua`.
+
+## 10. Contoh lengkap: catatan cepat
+
+Tekan `Super+n`, ketik catatan, tekan Enter. Klik sebuah catatan untuk menghapusnya.
 
 ```lua
 local y = yazna
-local simpan = y.persist("catatan", { daftar = {} })     -- selamat dari reload dan restart
+local saved = y.persist("notes", { list = {} })          -- tetap ada setelah reload dan restart
 
 local popup = y.popup { anchor = "center", build = function()
-  local kolom
-  local function tambah(t)
-    if t == "" then return end
-    local baru = { t }
-    for _, x in ipairs(simpan.daftar) do baru[#baru + 1] = x end
-    simpan.daftar = baru                                 -- ganti tabelnya, jangan ubah isinya
-    kolom:set_text("")
+  local field
+  local function add(text)
+    if text == "" then return end
+    local new = { text }
+    for _, x in ipairs(saved.list) do new[#new + 1] = x end
+    saved.list = new                                     -- ganti table-nya, jangan ubah isinya
+    field:set_text("")
   end
-  kolom = y.input { placeholder = "Tulis lalu Enter", on_submit = tambah }
-  return y.column { width = 340, bg = "#16181d", radius = 14, padding = 14, gap = 10, kolom,
+  field = y.input { placeholder = "Ketik catatan, lalu tekan Enter", on_submit = add }
+  return y.column { width = 340, bg = "#16181d", radius = 14, padding = 14, gap = 10, field,
     y.scroll { max_height = 260, gap = 4, children = function()
-      local r = {}
-      for i, t in ipairs(simpan.daftar) do
-        r[i] = y.row { padding = 8, radius = 8, bg = "#23262e", hover = { bg = "#4a2b2b" }, tooltip = "Klik untuk menghapus",
+      local rows = {}
+      for i, text in ipairs(saved.list) do
+        rows[i] = y.row { padding = 8, radius = 8, bg = "#23262e", hover = { bg = "#4a2b2b" }, tooltip = "Klik untuk menghapus",
           on_click = function()
-            local s = {}
-            for j, x in ipairs(simpan.daftar) do if j ~= i then s[#s + 1] = x end end
-            simpan.daftar = s
-          end, y.text { text = t } }
+            local rest = {}
+            for j, x in ipairs(saved.list) do if j ~= i then rest[#rest + 1] = x end end
+            saved.list = rest
+          end, y.text { text = text } }
       end
-      return r
+      return rows
     end } }
 end }
 
-y.bind("Super+n", function() popup:toggle() end)         -- tombol global, tanpa menyentuh config WM
+y.bind("Super+n", function() popup:toggle() end)         -- global hotkey, tanpa mengubah config WM
 ```
 
-## 11. Kalau ada yang aneh
+![Popup catatan cepat](images/notes.png)
 
-- Error muncul di terminal tempat Yazna dijalankan, lengkap dengan nomor baris.
-- `yazna msg stats` menampilkan memori Lua, jumlah node, dan jumlah bangun. `wakeups` yang naik cepat saat diam berarti ada timer atau animasi yang terlalu sering.
-- Callback yang berjalan lebih dari 3 detik dihentikan, supaya popup tidak membekukan keyboard.
+## 11. Troubleshooting
+
+- Error muncul di terminal tempat Yazna dijalankan, lengkap dengan nomor barisnya.
+- `yazna msg stats` menampilkan memory Lua, jumlah node, dan wakeup. Kalau `wakeups` naik cepat padahal tidak ada aktivitas, berarti ada timer atau animasi yang jalan terlalu sering.
+- Callback yang jalan lebih dari 3 detik akan dihentikan, supaya popup tidak pernah membuat keyboard freeze.

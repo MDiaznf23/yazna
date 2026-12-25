@@ -26,7 +26,7 @@ And this is the result, with the window title on the left and a clock on the rig
 
 Set a property to a **function** and it updates by itself whenever the state it reads changes.
 
-Want to build your own widgets? Start with the [widget guide](docs/panduan.md) (in Indonesian).
+Want to build your own widgets? Start with the [widget guide](docs/guide.md).
 
 ## Install
 
@@ -132,7 +132,7 @@ Built-in messages: `reload`, `quit`, `stats`.
 | `tray { size = 18, gap = 8 }` | System tray, use only one. Icon count: `y.wm.tray` |
 | `bar`, `arc` | Progress. `value` is 0..1, `fg` is the fill, `bg` is the track, `thickness` for arc |
 | `graph { points = 60 }` | Graph. `node:set("push", 0.4)` adds a point |
-| `canvas { draw = fn }` | Custom drawing, see the guide |
+| `canvas { draw = fn }` | Custom drawing, see the [guide](docs/guide.md#4-custom-drawing) |
 | `scroll { max_height = 300 }`, `grid { columns = 3 }` | Scrollable content, equal-width columns |
 | `spacer()` / `spacer(px)` | Empty space |
 
