@@ -1,8 +1,16 @@
+<div align="right"><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></div>
+
 # Yazna
 
-Framework UI desktop untuk X11 (i3, openbox, dan WM lain yang mengikuti EWMH). Inti ditulis dalam C, tampilan ditulis dalam Lua.
+A desktop UI framework for X11 (i3, openbox, and other EWMH window managers). The core is written in C, the interface is written in Lua.
 
-Mau membuat widget sendiri? Mulai dari [docs/panduan.md](docs/panduan.md).
+![A desktop built with Yazna](docs/images/desktop.webp)
+
+<div align="center"><sub>The bar, control center and every other panel here are drawn by Yazna. Config: <a href="https://github.com/MDiaznf23/openbox-dynamic">openbox-dynamic</a></sub></div>
+
+## How it looks in code
+
+This is a complete `config.lua`:
 
 ```lua
 local y = yazna
@@ -12,9 +20,25 @@ y.panel { edge = "top", height = 28, bg = "#1b1d23", padding = { 0, 12 }, gap = 
 }
 ```
 
-Properti yang diisi **fungsi** akan ikut berubah sendiri saat state yang dibacanya berubah.
+And this is the result, with the window title on the left and a clock on the right:
 
-## Pasang
+![The bar from the code above](docs/images/first-bar.png)
+
+Set a property to a **function** and it updates by itself whenever the state it reads changes.
+
+Want to build your own widgets? Start with the [widget guide](docs/panduan.md) (in Indonesian).
+
+## Install
+
+**Arch Linux (AUR)**
+
+```sh
+yay -S yazna
+mkdir -p ~/.config/yazna && cp /usr/share/yazna/{config,lock,dock}.lua ~/.config/yazna/
+yazna
+```
+
+**From source**
 
 ```sh
 # Debian / Ubuntu / Mint
@@ -22,10 +46,10 @@ sudo apt install build-essential pkg-config libluajit-5.1-dev libpango1.0-dev li
   libxcb1-dev libxcb-randr0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-composite0-dev \
   libxcb-damage0-dev libxcb-xkb-dev libxcb-xtest0-dev libxkbcommon-x11-dev libdbus-1-dev libjpeg-dev \
   libxcb-screensaver0-dev libpam0g-dev
-sudo apt install librsvg2-2 papirus-icon-theme pulseaudio-utils     # opsional: ikon SVG, volume
+sudo apt install librsvg2-2 papirus-icon-theme pulseaudio-utils     # optional: SVG icons, volume
 # Arch
 sudo pacman -S --needed base-devel luajit pango cairo libxcb libxkbcommon-x11 dbus libjpeg-turbo pam
-sudo pacman -S --needed librsvg papirus-icon-theme libpulse     # opsional: ikon SVG, volume
+sudo pacman -S --needed librsvg papirus-icon-theme libpulse     # optional: SVG icons, volume
 
 make
 sudo make install
@@ -33,9 +57,11 @@ mkdir -p ~/.config/yazna && cp examples/{config,lock,dock}.lua ~/.config/yazna/
 yazna
 ```
 
-Simpan `config.lua` dan Yazna memuat ulang sendiri. Kalau config salah, tampilan lama tetap jalan dan errornya muncul di stderr.
+Save `config.lua` and Yazna reloads by itself. If the config has an error, the previous UI keeps running and the error is printed to stderr.
 
-**i3** (`~/.config/i3/config`): hapus blok `bar { }`, lalu tambahkan
+### i3
+
+In `~/.config/i3/config`, remove the `bar { }` block, then add:
 
 ```
 exec --no-startup-id yazna
@@ -49,83 +75,90 @@ bindsym XF86MonBrightnessUp   exec --no-startup-id yazna msg brightness +5
 bindsym XF86MonBrightnessDown exec --no-startup-id yazna msg brightness -5
 ```
 
-Blok `bar { }` harus dihapus supaya tray pindah ke Yazna: hanya satu program yang boleh memegang tray. Begitu juga notifikasi, matikan `dunst` bila memakainya. Kalau salah satunya masih dipegang program lain, Yazna memberi tahu di stderr.
+The `bar { }` block has to go because only one program can own the system tray. The same applies to notifications, so stop `dunst` if you use it. If another program still owns either one, Yazna tells you on stderr.
 
-**openbox**: tambahkan `yazna &` ke `~/.config/openbox/autostart`, dan di `rc.xml`
+### openbox
+
+Add `yazna &` to `~/.config/openbox/autostart`, and in `rc.xml`:
 
 ```xml
 <keybind key="W-d"><action name="Execute"><command>yazna msg launcher</command></action></keybind>
 <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>yazna msg volume +5</command></action></keybind>
 ```
 
-## Contoh
+## Examples
 
-| File | Isi |
+| File | What it is |
 |---|---|
-| `examples/config.lua` | shell lengkap: bar, launcher, notifikasi, media, menu daya |
-| `examples/galeri.lua` | semua alat dasar dalam satu window |
-| `examples/dock.lua` | dock dengan daftar window; muat dengan `require "dock"` |
-| `examples/lock.lua` | layar kunci |
-| `examples/minimal.lua` | bar tiga baris |
+| `examples/config.lua` | A complete shell: bar, launcher, notifications, media, power menu |
+| `examples/galeri.lua` | Every basic widget in one window |
+| `examples/dock.lua` | A dock with a window list, load it with `require "dock"` |
+| `examples/lock.lua` | Lock screen |
+| `examples/minimal.lua` | A three-line bar |
 
-## Layar kunci
+`yazna -c examples/galeri.lua`:
 
-`yazna lock` mengunci sesi dengan password login-mu lewat PAM. `yazna -c lock.lua` menampilkan pratinjau tanpa mengunci.
+![Widget gallery](docs/images/widgets.png)
 
-- Perintahnya baru kembali setelah layar terkunci, jadi `yazna lock && systemctl suspend` aman.
-- Kunci otomatis setelah diam 10 menit, taruh di config: `y.on_idle(600, function() y.lock_now() end)`.
-- `lock.lua` yang error atau macet diganti tampilan polos; layar tetap terkunci.
-- Pengunci yang mati dijalankan ulang oleh proses pengawas. Selama jeda itu (kurang dari sedetik) layar terbuka. Ini batas X11.
-- **Coba pertama kali dengan TTY lain siap** (`Ctrl+Alt+F2`, login). Kalau password-mu tidak diterima: `pkill -9 -f "yazna lock"`, sekali untuk semua prosesnya.
-- Arch memakai `pam_faillock`: salah tiga kali mengunci akun selama 10 menit, sama seperti di layar login.
+## Lock screen
 
-## Perintah
+`yazna lock` locks the session with your login password through PAM. `yazna -c lock.lua` shows a preview without locking.
 
-`yazna [-c file]` · `yazna lock [-c file]` · `yazna msg <nama> [arg...]` · bawaan: `reload`, `quit`, `stats`
+- The command returns only after the screen is locked, so `yazna lock && systemctl suspend` is safe.
+- To lock after 10 idle minutes, add this to your config: `y.on_idle(600, function() y.lock_now() end)`.
+- If `lock.lua` fails or hangs, a plain screen replaces it and the session stays locked.
+- If the locker process dies, a watchdog restarts it. During that gap (under a second) the screen is open. This is a limit of X11.
+- **The first time you try it, keep another TTY ready** (`Ctrl+Alt+F2`, then log in). If your password is not accepted, run `pkill -9 -f "yazna lock"`, once for all of its processes.
+- Arch uses `pam_faillock`: three wrong attempts lock your account for 10 minutes, same as on the login screen.
+
+## Command line
+
+`yazna [-c file]` · `yazna lock [-c file]` · `yazna msg <name> [arg...]` · `yazna --version`
+
+Built-in messages: `reload`, `quit`, `stats`.
 
 ## API
 
-### Widget
+### Widgets
 
-| Fungsi | Isi |
+| Function | Description |
 |---|---|
-| `row`, `column`, `stack` | wadah: berjajar, menurun, bertumpuk |
-| `text { text = "..." }` | teks; memendek dengan `…` bila ruang kurang, `wrap = true` + `width` untuk banyak baris |
-| `image { src = "x.png", width = 24 }` | PNG, JPEG, SVG; dikecilkan ke ukuran tampil |
-| `icon("firefox", 24)` | ikon dari tema (`y.config { icon_theme = "Papirus-Dark" }` untuk memaksa tema) |
-| `slider { value = fn, on_change = fn }` | bisa digeser dan di-scroll; `on_done(v)` saat dilepas |
-| `input { placeholder = "...", on_change = fn, on_submit = fn }` | kolom teks, hanya di dalam popup; `password = true` untuk menyamarkan |
-| `tray { size = 18, gap = 8 }` | system tray; pasang satu saja. Jumlah ikon: `y.wm.tray` |
-| `bar`, `arc` | progres; `value` 0..1, `fg` isi, `bg` jalur, `thickness` untuk arc |
-| `graph { points = 60 }` | grafik; `node:set("push", 0.4)` menambah titik |
-| `spacer()` / `spacer(px)` | ruang kosong |
+| `row`, `column`, `stack` | Containers: horizontal, vertical, layered |
+| `text { text = "..." }` | Text. Ends with `…` when space runs out, use `wrap = true` + `width` for multiple lines |
+| `image { src = "x.png", width = 24 }` | PNG, JPEG or SVG, scaled down to the displayed size |
+| `icon("firefox", 24)` | Icon from the icon theme (`y.config { icon_theme = "Papirus-Dark" }` forces a theme) |
+| `slider { value = fn, on_change = fn }` | Drag or scroll. `on_done(v)` runs on release |
+| `input { placeholder = "...", on_change = fn, on_submit = fn }` | Text field, only inside a popup. `password = true` hides the text |
+| `tray { size = 18, gap = 8 }` | System tray, use only one. Icon count: `y.wm.tray` |
+| `bar`, `arc` | Progress. `value` is 0..1, `fg` is the fill, `bg` is the track, `thickness` for arc |
+| `graph { points = 60 }` | Graph. `node:set("push", 0.4)` adds a point |
+| `canvas { draw = fn }` | Custom drawing, see the guide |
+| `scroll { max_height = 300 }`, `grid { columns = 3 }` | Scrollable content, equal-width columns |
+| `spacer()` / `spacer(px)` | Empty space |
 
-| `canvas { draw = fn }` | gambar bebas, lihat panduan |
-| `scroll { max_height = 300 }`, `grid { columns = 3 }` | isi panjang; kolom sama lebar |
+Common properties: `width height min_width min_height max_width max_height grow padding gap align justify visible opacity bg bg2 gradient fg border border_width radius font size weight`.
 
-Properti umum: `width height min_width min_height max_width grow padding gap align justify visible opacity bg bg2 gradient fg border border_width radius font size weight`.
-
-- `padding`: angka, `{vertikal, horizontal}`, atau `{atas, kanan, bawah, kiri}`.
-- `align`/`justify`: `start center end stretch`, dan `between` untuk justify.
-- `place` untuk anak `stack`: `fill center left right top bottom top-left top-right bottom-left bottom-right`.
-- `bg2` + `gradient = "vertical"` membuat gradasi.
-- `x`, `y`: posisi bebas di dalam `stack`. `rotate` (derajat), `scale`, `shift_x`, `shift_y`: transformasi tanpa mengubah tata letak; klik ikut bentuk hasilnya.
-- `shadow = 12` atau `{ blur, x, y, color }`; `clip = true` memotong isi mengikuti `radius`; `max_height`.
+- `padding`: a number, `{vertical, horizontal}`, or `{top, right, bottom, left}`.
+- `align`/`justify`: `start center end stretch`, plus `between` for justify.
+- `place` for children of `stack`: `fill center left right top bottom top-left top-right bottom-left bottom-right`.
+- `bg2` + `gradient = "vertical"` makes a gradient.
+- `x`, `y`: free position inside a `stack`. `rotate` (degrees), `scale`, `shift_x`, `shift_y`: transforms that do not affect layout. Clicks follow the transformed shape.
+- `shadow = 12` or `{ blur, x, y, color }`. `clip = true` clips the content to `radius`.
 - `tooltip = "..."`, `cursor = "hand|text|move|cross|resize-h|resize-v|wait"`.
-- teks: `markup = true` untuk `<b>`, `<span foreground=...>` (bungkus teks luar dengan `y.escape`). Gambar: `fit = "cover"`, `tint = true` mewarnai ikon dengan `fg`.
-- `transition = 180` menganimasikan perubahan `width height opacity value x y rotate scale shift_x shift_y` dan semua warna (ms); `easing = "out|linear|in|in-out|back|spring"`.
-- `hover = { bg = "#333" }` berlaku saat kursor di atasnya.
-- `on_click on_scroll on_enter on_leave on_motion on_drag on_release` menerima `e` berisi `node button dir x y w h`.
-- `ref = function(node) ... end` memberi akses ke node; `node:set("bg", "#fff")` mengubahnya langsung.
+- Text: `markup = true` enables `<b>` and `<span foreground=...>` (wrap untrusted text in `y.escape`). Images: `fit = "cover"`, and `tint = true` colors an icon with `fg`.
+- `transition = 180` (ms) animates changes to `width height opacity value x y rotate scale shift_x shift_y` and all colors. `easing = "out|linear|in|in-out|back|spring"`.
+- `hover = { bg = "#333" }` applies while the pointer is over the widget.
+- `on_click on_scroll on_enter on_leave on_motion on_drag on_release` receive `e` with `node button dir x y w h`.
+- `ref = function(node) ... end` gives you the node, and `node:set("bg", "#fff")` changes it directly.
 
-### Anak yang dinamis
+### Dynamic children
 
 ```lua
-y.row { children = function() return { ... } end }          -- dibuat ulang tiap berubah
-y.row { each = { key = "id", items = fn, build = fn } }     -- node lama dipertahankan
+y.row { children = function() return { ... } end }          -- rebuilt on every change
+y.row { each = { key = "id", items = fn, build = fn } }     -- existing nodes are kept
 ```
 
-Pakai `each` untuk daftar yang perlu animasi. Argumen `build` adalah state reaktif, jadi baca field-nya di dalam fungsi.
+Use `each` for lists that need animation. The argument passed to `build` is reactive state, so read its fields inside a function.
 
 ### State
 
@@ -136,99 +169,100 @@ s.n = s.n + 1
 y.effect(function() print(s.n) end)
 ```
 
-`y.persist("nama", { ... })` sama, tapi isinya bertahan setelah reload dan restart (`{ disk = false }`: reload saja).
+`y.persist("name", { ... })` works the same way, but survives reloads and restarts (`{ disk = false }`: reloads only).
 
-Yang dilacak hanya field tingkat pertama. Untuk tabel, ganti seluruh tabelnya (`s.list = baru`), jangan ubah isinya.
+Only top-level fields are tracked. For tables, replace the whole table (`s.list = new`) instead of changing its contents.
 
-### Window
+### Windows
 
 ```lua
 y.panel { edge = "top", monitor = 1, height = 30, margin = { 8, 10, 0, 10 }, reserve = true, ... }
 local p = y.popup { build = function() return y.column { ... } end }    -- p:toggle(e.node)
 local o = y.overlay { anchor = "bottom", margin = 60, open = false, build = ... }  -- o:flash(1.5)
-y.overlay { anchor = "top-right", layer = "below", click_through = true, build = ... }   -- widget desktop
-y.window { title = "...", width = 400, height = 300, build = ... }      -- window biasa
-local m = y.menu { { "Label", fn }, "-", { "Lainnya", menu = { ... } } }   -- m:open(e.node)
+y.overlay { anchor = "top-right", layer = "below", click_through = true, build = ... }   -- desktop widget
+y.window { title = "...", width = 400, height = 300, build = ... }      -- regular window
+local m = y.menu { { "Label", fn }, "-", { "More", menu = { ... } } }   -- m:open(e.node)
 ```
 
-`popup` memegang keyboard selama terbuka: `Escape` menutup, `Tab` pindah kolom teks, dan `on_key = function(e) ... end` menerima `e.key e.text e.ctrl e.shift e.alt` (kembalikan `true` bila sudah ditangani). Popup yang dibuka dari dalam popup lain menjadi submenu. `side = "right"` mengatur sisinya. Dengan `anchor = "center"` popup mengambang di layar, tidak menempel ke widget. `overlay { when = fn }` tampil selama `fn` bernilai benar.
+A `popup` holds the keyboard while it is open: `Escape` closes it, `Tab` moves between text fields, and `on_key = function(e) ... end` receives `e.key e.text e.ctrl e.shift e.alt` (return `true` if you handled the key). A popup opened from another popup becomes a submenu. `side = "right"` sets which side it opens on. With `anchor = "center"` it floats on the screen instead of attaching to a widget. `overlay { when = fn }` is shown while `fn` returns true.
 
-Isi popup dan overlay baru dibuat saat dibuka, dan memorinya dilepas saat ditutup.
+Popup and overlay content is built when it opens, and its memory is freed when it closes.
 
-### Waktu, proses, sistem
+### Time, processes, system
 
 ```lua
-y.clock("%H:%M")                 -- fungsi reaktif
-y.every(5, fn)  y.after(1, fn)   -- mengembalikan fungsi pembatal
-y.exec("firefox")                -- lepas dari yazna
+y.clock("%H:%M")                 -- reactive function
+y.every(5, fn)  y.after(1, fn)   -- return a cancel function
+y.exec("firefox")                -- detached from yazna
 y.spawn("cmd", function(out, code) end)
-y.listen("pactl subscribe", function(baris) end)
+y.listen("pactl subscribe", function(line) end)
 y.run(function() local out = y.spawn("cmd"); y.sleep(1) end)
-y.read("/sys/class/...")         -- baca file tanpa proses baru
+y.read("/sys/class/...")         -- read a file without a new process
 
 y.sys.cpu mem mem_used mem_total battery charging temp net_down net_up
 y.wm.desktops current title class     y.goto_desktop(i)
 y.wm.windows   -- { id title class desktop focused urgent minimized }
 y.wm.focus(id) close(id) minimize(id) move(id, desktop)
-y.bind("Super+space", fn)            -- tombol global
-y.on_idle(300, fn_diam, fn_kembali)
-y.on("nama", function(arg) return "balasan" end)     -- yazna msg nama arg
+y.bind("Super+space", fn)            -- global hotkey
+y.on_idle(300, on_idle, on_resume)
+y.on("name", function(arg) return "reply" end)     -- yazna msg name arg
 y.monitors()
 y.config { font = "Inter", size = 13, fg = "#eee", fps = 60, memory_limit = 64 }
 ```
 
-### Layanan
+### Services
 
-Masing-masing baru menyala saat pertama kali dipakai di config.
+Each service starts only when your config first uses it.
 
 ```lua
-y.search("fire")  y.apps()  y.launch(app)                    -- aplikasi .desktop
-y.svg("wifi-4", 20, { fg = "#fff" })                      -- ikon SVG dari folder icons/, diwarnai fg
-y.window_icon(w.class)  y.window_app(w.class)             -- nama ikon, dan entri aplikasinya
-y.window_preview(w.id, 220, 130)                         -- isi window, langsung (butuh compositor)
-y.hover_card { delay, build }  :enter(node, isi) :leave() -- kartu saat hover
-y.files(folder)                                          -- nama isi folder
+y.search("fire")  y.apps()  y.launch(app)                    -- .desktop applications
+y.svg("wifi-4", 20, { fg = "#fff" })                      -- SVG icon from the icons/ folder, colored with fg
+y.window_icon(w.class)  y.window_app(w.class)             -- icon name, and the matching application
+y.window_preview(w.id, 220, 130)                         -- live window preview (needs a compositor)
+y.hover_card { delay, build }  :enter(node, data) :leave() -- card shown on hover
+y.files(folder)                                          -- file names in a folder
 y.audio.volume  .muted      y.audio:set(0.5) :change(0.05) :toggle_mute()
-y.backlight.level           y.backlight:set(0.8) :change(-0.05)   -- nil bila tidak ada
+y.backlight.level           y.backlight:set(0.8) :change(-0.05)   -- nil if there is none
 y.media.player .title .artist .album .art .playing      y.media.toggle() .next() .previous()
-y.media.length .players  y.media.select(name)  y.media.position(function(detik) end)
-y.media.seekable  y.media.seek(detik)
+y.media.length .players  y.media.select(name)  y.media.position(function(seconds) end)
+y.media.seekable  y.media.seek(seconds)
 
 local n = y.notifications   -- n.popups, n.history, n.dnd
-n.timeout = { [0] = 4, [1] = 8, [2] = 0 }              -- detik per urgensi, 0 = tidak hilang
-n:dismiss(id)  n:invoke(id, "kunci-aksi")  n:clear()
--- tiap notifikasi: id app summary body urgency icon pixels actions default value time
+n.timeout = { [0] = 4, [1] = 8, [2] = 0 }              -- seconds per urgency, 0 = stays
+n:dismiss(id)  n:invoke(id, "action-key")  n:clear()
+-- each notification: id app summary body urgency icon pixels actions default value time
 
 y.i3.mode .workspaces .connected      y.i3.cmd("...")  y.i3.on("window", fn)
 y.lock_now()  y.lock_now("systemctl suspend")
 
 y.process { cmd, on_line, on_exit }   y.socket(path, fn)   y.watch(path, fn)
 y.json.encode(v)  y.json.decode(s)    y.animate { from, to, duration, easing, loop, on }
-y.mix(a, b, 0.5)  y.alpha(c, 0.5)     y.palette("gambar.jpg", 6)   -- warna dominan
+y.mix(a, b, 0.5)  y.alpha(c, 0.5)     y.palette("image.jpg", 6)   -- dominant colors
 
 y.bus.call { bus = "system", dest = ..., path = ..., iface = ..., member = ..., sig = "s", args = { "x" },
   reply = function(ok, ...) end }
 y.bus.on { iface = ..., member = ..., fn = function(...) end }
 ```
 
-Contoh pemakaian semuanya ada di `examples/config.lua`.
+Avoid `y.every(1, function() y.spawn("date") end)`, it starts a new process every second. Use `y.clock`, `y.sys` or `y.read` instead.
 
-Hindari `y.every(1, function() y.spawn("date") end)`: itu membuat proses baru tiap detik. Pakai `y.clock`, `y.sys`, atau `y.read`.
+## Limitations
 
-## Batasan saat ini
+- Not supported yet: GPU shaders, blur behind panels (use picom), and dropping files onto a widget (Yazna only detects that a file is being dragged over it).
+- i3 always reserves space for top and bottom docks, even with `reserve = 0`.
+- i3 has no side docks. `left`/`right` panels still show, but you have to reserve the space yourself with `gaps left 40`.
+- The tray uses the XEmbed protocol, same as i3bar. Apps that only support StatusNotifier do not show up.
+- Text fields do not support selection, IME or dead keys yet.
+- Audio goes through `pactl` (PulseAudio, or PipeWire with `pipewire-pulse`).
+- Without a compositor, transparent panels show the wallpaper (set it with `feh`, `nitrogen`, etc.) instead of the windows behind them.
 
-- Belum ada: shader GPU, blur di belakang panel (pakai picom), pratinjau isi window lain, drag and drop antar-aplikasi.
-- i3 selalu menyediakan ruang untuk dock atas/bawah, walau `reserve = 0`.
-- Tray memakai protokol XEmbed, sama seperti i3bar. Aplikasi yang hanya mendukung StatusNotifier tidak muncul.
-- Kolom teks belum mendukung seleksi, IME, dan tombol mati (dead key).
-- Audio lewat `pactl` (PulseAudio atau PipeWire dengan `pipewire-pulse`).
-- i3 tidak punya dock samping. Panel `left`/`right` di i3 tetap tampil, tetapi ruangnya harus disediakan sendiri dengan `gaps left 40`.
-- Tanpa compositor, transparansi panel menampilkan wallpaper (perlu diset lewat `feh`, `nitrogen`, dsb.), bukan window di belakangnya.
+## Development
 
-## Mengembangkan
+- `make debug` builds `yazna-debug` with ASan/UBSan. Use it only for finding bugs, it needs far more RAM.
+- `make test` runs the tests in Xvfb (needs `xvfb openbox xdotool x11-utils x11-xserver-utils`, optionally `dbus xclip`).
+- `YAZNA_DEBUG=1` prints X errors.
+- The module overview is at the top of `src/yazna.h`.
 
-`make debug` membuat `yazna-debug` dengan ASan/UBSan, khusus mencari bug karena RAM-nya jauh lebih besar. `make test` menjalankan uji di Xvfb (butuh `xvfb openbox xdotool x11-utils x11-xserver-utils`, opsional `dbus xclip`), `YAZNA_DEBUG=1` mencetak error X. Peta modul ada di kepala `src/yazna.h`.
+## License
 
-## Lisensi
-
-MIT, lihat [LICENSE](LICENSE). Ikon di `examples/icons` berlisensi Apache 2.0.
+MIT, see [LICENSE](LICENSE). The icons in `examples/icons` are licensed under Apache 2.0.

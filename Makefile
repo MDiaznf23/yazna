@@ -27,7 +27,7 @@ build/debug/%.o: src/%.c src/yazna.h Makefile | check
 build/api.o build/debug/api.o: $(wildcard runtime/*.lua)
 
 check:
-	@pkg-config --exists --print-errors $(PKGS) || { echo; echo "Library belum lengkap, lihat README.md bagian Pasang."; exit 1; }
+	@pkg-config --exists --print-errors $(PKGS) || { echo; echo "Library belum lengkap, lihat bagian Install di README.md."; exit 1; }
 
 test: yazna
 	sh tests/run.sh ./yazna

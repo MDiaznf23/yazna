@@ -49,7 +49,7 @@ end
 local function list()
   local rows = { gap = 4 , max_height = 130 }
   for i = 1, 30 do
-    rows[i] = y.row { height = 26, radius = 7, padding = { 0, 10 }, bg = C.hi, y.text { text = "Baris " .. i, grow = 1 },
+    rows[i] = y.row { height = 26, radius = 7, padding = { 0, 10 }, bg = C.hi, y.text { text = "Row " .. i, grow = 1 },
       y.text { text = i % 3 == 0 and "•" or "", fg = C.a } }
   end
   return y.scroll(rows)
@@ -73,18 +73,18 @@ end
 
 -- 5. Menu, markup, input
 local menu = y.menu {
-  { "Buka terminal", function() y.exec("xterm") end }, "-",
-  { "Warna", menu = { { "Merah" }, { "Hijau" }, { "Lagi", menu = { { "Ungu" }, { "Jingga" } } } } },
-  { "Tidak aktif", disabled = true },
+  { "Open terminal", function() y.exec("xterm") end }, "-",
+  { "Colors", menu = { { "Red" }, { "Green" }, { "More", menu = { { "Purple" }, { "Orange" } } } } },
+  { "Disabled", disabled = true },
 }
 local function controls()
   local v = y.state { x = 0.6, on = true }
   return y.column { gap = 12, justify = "center",
-    y.text { markup = true, text = "<b>Markup</b> <i>miring</i> <span foreground='#e0a458'>berwarna</span>" },
+    y.text { markup = true, text = "<b>Markup</b> <i>italic</i> <span foreground='#e0a458'>colored</span>" },
     y.slider { value = function() return v.x end, on_change = function(n) v.x = n end, fg = C.c },
     y.row { gap = 10,
       y.row { padding = { 7, 14 }, radius = 8, bg = C.hi, transition = 120, hover = { bg = "#3a3f4c" },
-        on_click = function(e) menu:toggle(e.node) end, y.text "Buka menu" },
+        on_click = function(e) menu:toggle(e.node) end, y.text "Open menu" },
       -- saklar
       y.stack { width = 44, height = 24, radius = 12, transition = 160, bg = function() return v.on and C.c or "#4a4f5c" end,
         on_click = function() v.on = not v.on end,
@@ -105,8 +105,8 @@ local function wave()
   end }
 end
 
-y.window { title = "Galeri Yazna", class = "yazna-galeri", width = 860, height = 480, on_close = y.quit, build = function()
+y.window { title = "Yazna widgets", class = "yazna-galeri", width = 860, height = 434, on_close = y.quit, build = function()
   return y.box { bg = C.bg, padding = 20, y.grid { columns = 3, gap = 14, 
-    card("kanvas", clock()), card("putar, skala, geser", transforms()), card("scroll", list()),
-    card("posisi bebas + drag", drag()), card("markup, slider, menu, saklar", controls()), card("animasi", wave()) } }
+    card("canvas", clock()), card("rotate, scale, shift", transforms()), card("scroll", list()),
+    card("free position, drag", drag()), card("markup, slider, menu, switch", controls()), card("animation", wave()) } }
 end }
