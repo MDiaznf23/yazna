@@ -29,7 +29,7 @@
 #include <lauxlib.h>
 #include <lualib.h>
 
-#define YAZNA_VERSION "0.4.11"
+#define YAZNA_VERSION "0.4.12"
 #define MAX_MON 8
 
 typedef struct Gen Gen;
@@ -257,6 +257,7 @@ struct Win {
     bool through, resizable, keys;       /* tembus klik / boleh diubah ukurannya / terima tombol lewat fokus */
     char *title, *cls;
     bool kbd, got_ptr, got_kbd;          /* grab yang diminta / didapat */
+    bool capture;                        /* semua tombol ke on_key, termasuk Super dan pintasan program lain */
     int tries;
     bool yielded, used; double freed, resume;   /* dilepas untuk pintasan WM; pintasannya dipakai; kapan dilepas; kapan boleh diambil lagi */
     xcb_window_t act;                    /* window aktif saat dilepas */

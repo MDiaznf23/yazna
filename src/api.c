@@ -252,6 +252,7 @@ static int c_desktop(lua_State *L) {
     x_root_msg(X.scr->root, X.atom[A_NET_CURRENT_DESKTOP], luaL_checkint(L, 1) - 1, XCB_CURRENT_TIME);
     return 0;
 }
+static int c_capture(lua_State *L) { GEN; Win *w = win_by_id(g, luaL_checkint(L, 1)); if (w) w->capture = lua_toboolean(L, 2); return 0; }
 static int c_title(lua_State *L) { GEN; Win *w = win_by_id(g, luaL_checkint(L, 1)); if (w) win_title(w, luaL_checkstring(L, 2)); return 0; }
 static int c_want_windows(lua_State *L) { (void)L; GEN; g->want_windows = true; X.wm_dirty = true; return 0; }
 static int c_win_action(lua_State *L) {         /* (id, "focus" | "close" | "minimize" | "move", desktop) */
@@ -401,7 +402,7 @@ static const luaL_Reg funcs[] = {
     { "timer", c_timer }, { "cancel", c_cancel }, { "spawn", c_spawn }, { "exec", c_exec }, { "read", c_read },
     { "desktop", c_desktop }, { "hooks", c_hooks }, { "config", c_config }, { "stats", c_stats },
     { "bus_call", bus_call }, { "bus_emit", bus_emit }, { "bus_match", bus_match }, { "bus_name", bus_name },
-    { "title", c_title }, { "want_windows", c_want_windows }, { "win_action", c_win_action }, { "bind", c_bind },
+    { "title", c_title }, { "capture", c_capture }, { "want_windows", c_want_windows }, { "win_action", c_win_action }, { "bind", c_bind },
     { "locked", c_locked }, { "exe", c_exe }, { "fps", c_fps }, { "bus_hook", c_bus_hook }, { "module", c_module }, { "paste", c_paste }, { "pixels", c_pixels },
     { "redraw", c_redraw }, { "scroll", c_scroll }, { "reveal", c_reveal },
     { "list", c_list }, { "mtime", c_mtime }, { "write", c_write },

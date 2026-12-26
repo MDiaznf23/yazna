@@ -170,15 +170,16 @@ static void forward(Timer *t) {
 
 void key_event(xcb_key_press_event_t *e) {
     /* saat popup memegang keyboard, tombol global (volume dkk.) datang lewat popup itu */
-    if (e->event == X.scr->root || !g_lock) if (run_bind(e) || e->event == X.scr->root) return;
     Win *w = win_by_xid(e->event);
+    bool capture = w && w->capture && w->got_kbd && !g_lock;
+    if (e->event == X.scr->root || !g_lock) if ((!capture && run_bind(e)) || e->event == X.scr->root) return;
     if (!w || w->key_ref == LUA_NOREF || !st) return;
     char name[64], text[16];
     uint16_t m = key_decode(e, name, text);
-    if (!strncmp(name, "Super_", 6) || !strncmp(name, "Alt_", 4) || !strncmp(name, "Meta_", 5)) { win_yield(w, false); return; }
+    if (!capture && (!strncmp(name, "Super_", 6) || !strncmp(name, "Alt_", 4) || !strncmp(name, "Meta_", 5))) { win_yield(w, false); return; }
     bool typing = (uint8_t)text[0] >= 32 && text[0] != 127 && !(m & (XCB_MOD_MASK_CONTROL | XCB_MOD_MASK_1 | XCB_MOD_MASK_4));
     if (fwd.on && e->detail == fwd.code) return;                /* pengulangan selama masih ditahan */
-    if (w->got_kbd && !g_lock && !typing && owned_elsewhere(e->detail, e->state & 0xff)) {
+    if (w->got_kbd && !g_lock && !capture && !typing && owned_elsewhere(e->detail, e->state & 0xff)) {
         if (!fwd.on) { fwd.on = true; fwd.code = e->detail; fwd.mods = e->state & 0xff; fwd.win = w->id; timer_add(8, false, false, forward, NULL); }
         return;
     }
@@ -188,7 +189,8 @@ void key_event(xcb_key_press_event_t *e) {
     lua_pushboolean(L, m & XCB_MOD_MASK_CONTROL);
     lua_pushboolean(L, m & XCB_MOD_MASK_SHIFT);
     lua_pushboolean(L, m & XCB_MOD_MASK_1);
-    lua_callref(w->gen, w->key_ref, 5);
+    lua_pushboolean(L, m & XCB_MOD_MASK_4);
+    lua_callref(w->gen, w->key_ref, 6);
 }
 
 /* ---------- tempel ---------- */

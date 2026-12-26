@@ -35,14 +35,15 @@ local function untrack(e)
 end
 
 local dispose
+local host                    -- popup atau window yang isinya sedang dibuat; diingat tiap efek supaya isi yang dibuat ulang tetap tahu pemiliknya
 local function run(e)
   untrack(e)
   if e.scope then dispose(e.scope); e.scope = nil end
-  local pc, ps = current, scope
+  local pc, ps, ph = current, scope, host
   local s = {}
-  current, scope = e, s
+  current, scope, host = e, s, e.host
   xpcall(e.fn, report)
-  current, scope = pc, ps
+  current, scope, host = pc, ps, ph
   if #s > 0 then e.scope = s end       -- efek/widget yang dibuat di dalamnya ikut dibuang nanti
 end
 
@@ -72,7 +73,7 @@ local function in_scope(fn, ...)
 end
 
 function y.effect(fn)
-  local e = own { fn = fn, deps = {} }
+  local e = own { fn = fn, deps = {}, host = host }
   run(e)
   return function() e.dead = true; untrack(e); if e.scope then dispose(e.scope); e.scope = nil end end
 end
@@ -378,7 +379,6 @@ end
 
 ---------------------------------------------------------------- kolom teks
 -- Hanya aktif di dalam popup/overlay yang memegang keyboard.
-local inputs                  -- daftar input window yang sedang dibangun
 local popups = {}             -- popup terbuka, yang terbaru di akhir
 local function top_popup() return popups[#popups] end
 
@@ -448,16 +448,15 @@ function y.input(p)
     return true
   end
   own(function() self.closed = true end)
-  if inputs then inputs[#inputs + 1] = self
-  elseif top_popup() then                       -- dibuat setelah popupnya terbuka
-    local h = top_popup()
+  local h = host or top_popup()
+  if h then
     self.owner = h
     h.inputs[#h.inputs + 1] = self
     own(function()
       for i = #h.inputs, 1, -1 do if h.inputs[i] == self then table.remove(h.inputs, i) end end
       if h.focused == self then h.focused = nil; if h.inputs[1] then h:focus(h.inputs[1]) end end
     end)
-    if p.autofocus or not h.focused then h:focus(self) end
+    if h.is_open and (p.autofocus or not h.focused) then h:focus(self) end       -- belum terbuka: lihat h:open
   end
   return n
 end
@@ -504,13 +503,13 @@ local function transient(open_fn)
   end
   function h:open(anchor)
     if self.is_open then self:close() end
-    local pi = inputs
-    inputs = {}
+    self.inputs, self.focused = {}, nil
+    local ph = host
+    host = self
     local win, s = in_scope(open_fn, self, anchor)
-    self.inputs, inputs = inputs, pi
+    host = ph
     if not win then return end
     self.win, self.scope, self.is_open = win, s, true
-    for _, i in ipairs(self.inputs) do i.owner = self end
     if self.inputs[1] then self:focus(self.inputs[1]) end
   end
   function h:focus(i)
@@ -518,10 +517,12 @@ local function transient(open_fn)
     self.focused = i
     i.state.focus = true
   end
+  -- true: semua tombol masuk ke on_key, juga Super dan pintasan milik window manager
+  function h:capture(on) if self.is_open then _c.capture(self.win, on) end end
   -- urutan: on_key milik config, kolom teks, lalu Tab dan Escape
-  function h:key(on_key, key, text, ctrl, shift, alt)
+  function h:key(on_key, key, text, ctrl, shift, alt, super)
     if not self.is_open then return end
-    local e = { key = key, text = text, ctrl = ctrl, shift = shift, alt = alt }
+    local e = { key = key, text = text, ctrl = ctrl, shift = shift, alt = alt, super = super }
     if on_key and on_key(e) then return end
     if not self.is_open then return end
     if self.focused and self.focused:key(e) then return end

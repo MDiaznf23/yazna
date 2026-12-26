@@ -184,7 +184,7 @@ y.window { title = "...", width = 400, height = 300, build = ... }      -- windo
 local m = y.menu { { "Label", fn }, "-", { "Lainnya", menu = { ... } } }   -- m:open(e.node)
 ```
 
-`popup` memegang keyboard selama terbuka: `Escape` untuk menutup, `Tab` untuk pindah text field, dan `on_key = function(e) ... end` menerima `e.key e.text e.ctrl e.shift e.alt` (return `true` kalau key-nya sudah di-handle). Popup yang dibuka dari popup lain menjadi submenu. `side = "right"` menentukan sisi munculnya. Dengan `anchor = "center"`, popup muncul di tengah layar dan tidak menempel ke widget. `overlay { when = fn }` tampil selama `fn` bernilai true.
+`popup` memegang keyboard selama terbuka: `Escape` untuk menutup, `Tab` untuk pindah text field, dan `on_key = function(e) ... end` menerima `e.key e.text e.ctrl e.shift e.alt e.super` (return `true` kalau key-nya sudah di-handle). Selama `popup:capture(true)` aktif, semua key masuk ke `on_key`, termasuk `Super` dan shortcut milik window manager. Ini yang dipakai untuk merekam shortcut. Popup yang dibuka dari popup lain menjadi submenu. `side = "right"` menentukan sisi munculnya. Dengan `anchor = "center"`, popup muncul di tengah layar dan tidak menempel ke widget. `overlay { when = fn }` tampil selama `fn` bernilai true.
 
 Isi popup dan overlay baru di-build saat dibuka, dan memory-nya dibebaskan saat ditutup.
 

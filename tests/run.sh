@@ -266,6 +266,22 @@ if command -v scrot >/dev/null; then
   sleep .5; xdotool mousemove 60 400 click 1; sleep .3; is "sesudahnya klik luar tetap menutup" "$(msg status)" false
 fi
 stop
+cat >"$T/config.lua" <<'L'
+local y = yazna
+-- popup:capture = Super dan pintasan lain masuk ke on_key; kolom teks yang dibuat ulang tetap menerima ketikan
+local s, dapat, teks, kena = y.state { n = 0 }, "", "", 0
+y.bind("super+F8", function() kena = kena + 1 end)
+local pop = y.popup { anchor = "center", on_key = function(e) if e.key == "F8" then dapat = dapat .. (e.super and "S" or "-") .. (e.shift and "s" or "-"); return true end end,
+  build = function() return y.column { width = 200, children = function() local _ = s.n; return { y.input { width = 200, on_change = function(t) teks = t end } } end } end }
+y.on("buka", function() pop:open() end)
+y.on("tangkap", function(a) pop:capture(a == "ya") end)
+y.on("ulang", function() s.n = s.n + 1 end)
+y.on("hasil", function() return kena .. " " .. dapat .. " " .. teks end)
+L
+start; msg buka >/dev/null; sleep .3; msg tangkap ya >/dev/null; xdotool key super+shift+F8; sleep .1; xdotool key super+F8; sleep .1; msg tangkap tidak >/dev/null; xdotool key super+F8; sleep .3
+msg ulang >/dev/null; sleep .2; xdotool type xy; sleep .2
+is "capture menangkap Super, kolom baru menerima ketikan" "$(msg hasil)" "1 SsS- xy"
+stop
 grep -aE 'runtime error|AddressSanitizer' "$T/log" && fail=1
 [ -n "$BUS" ] && kill "$BUS"
 exit $fail

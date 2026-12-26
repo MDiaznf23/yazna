@@ -184,7 +184,7 @@ y.window { title = "...", width = 400, height = 300, build = ... }      -- regul
 local m = y.menu { { "Label", fn }, "-", { "More", menu = { ... } } }   -- m:open(e.node)
 ```
 
-A `popup` holds the keyboard while it is open: `Escape` closes it, `Tab` moves between text fields, and `on_key = function(e) ... end` receives `e.key e.text e.ctrl e.shift e.alt` (return `true` if you handled the key). A popup opened from another popup becomes a submenu. `side = "right"` sets which side it opens on. With `anchor = "center"` it floats on the screen instead of attaching to a widget. `overlay { when = fn }` is shown while `fn` returns true.
+A `popup` holds the keyboard while it is open: `Escape` closes it, `Tab` moves between text fields, and `on_key = function(e) ... end` receives `e.key e.text e.ctrl e.shift e.alt e.super` (return `true` if you handled the key). While `popup:capture(true)` is on, every key goes to `on_key`, even `Super` and the shortcuts of your window manager, which is what you need to record a shortcut. A popup opened from another popup becomes a submenu. `side = "right"` sets which side it opens on. With `anchor = "center"` it floats on the screen instead of attaching to a widget. `overlay { when = fn }` is shown while `fn` returns true.
 
 Popup and overlay content is built when it opens, and its memory is freed when it closes.
 
