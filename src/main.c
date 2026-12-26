@@ -191,6 +191,9 @@ int main(int argc, char **argv) {
         lock_launch();                      /* dari sini hanya proses pengunci yang lanjut */
     } else if (!find_config(arg, "config.lua")) return 1;
     mallopt(M_ARENA_MAX, 1);
+    /* Tanpa ini glibc menaikkan sendiri batasnya setelah gambar besar pertama dilepas, lalu gambar
+     * berikutnya (PNG 4K = 33 MB) ditaruh di heap dan memorinya tidak kembali ke sistem. */
+    mallopt(M_MMAP_THRESHOLD, 256 * 1024);
     if (!x_init()) { fprintf(stderr, "yazna: tidak bisa terhubung ke X11 (DISPLAY=%s)\n", getenv("DISPLAY") ? getenv("DISPLAY") : ""); return 1; }
     loop_init();
     if (!g_lock && !ipc_serve()) { fprintf(stderr, "yazna: sudah berjalan di DISPLAY ini\n"); return 1; }

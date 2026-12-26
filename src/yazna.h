@@ -29,7 +29,7 @@
 #include <lauxlib.h>
 #include <lualib.h>
 
-#define YAZNA_VERSION "0.4.7"
+#define YAZNA_VERSION "0.4.8"
 #define MAX_MON 8
 
 typedef struct Gen Gen;
