@@ -437,6 +437,7 @@ bool api_open(Gen *g) {
     luaL_openlib(L, NULL, funcs, 1);
     lua_pushlightuserdata(L, g);
     luaL_openlib(L, NULL, io_funcs, 1);
+    lua_pushliteral(L, YAZNA_VERSION); lua_setfield(L, -2, "version");
     if (load_module(L, "yazna")) {
         fprintf(stderr, "yazna: runtime: %s\n", lua_tostring(L, -1));
         return false;

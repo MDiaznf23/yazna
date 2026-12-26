@@ -48,6 +48,8 @@ void win_free(Win *w) {
     if (grab) win_regrab(g);
     if (kbd && !g_lock) {                              /* keymap dilepas bersama popup terakhir */
         for (Win *p = g->wins; p; p = p->next) if (p->kbd || p->keys) return;
+        if (g_gen && g_gen != g)                        /* reload: window generasi baru masih memakainya */
+            for (Win *p = g_gen->wins; p; p = p->next) if (p->xid && (p->kbd || p->keys)) return;
         key_close();
     }
 }
@@ -301,6 +303,20 @@ void win_realize(Win *w, Gen *old) {
             if (o->kind == W_PANEL && o->xid && o->edge == w->edge && o->mon == w->mon && o->below == w->below) {
                 w->xid = o->xid; w->gc = o->gc; w->mapped = o->mapped;
                 o->xid = 0; o->gc = 0;
+                break;
+            }
+    /* Window biasa dengan class yang sama juga: ukuran, maximize, workspace, dan fokusnya tetap. */
+    if (old && w->kind == W_FLOAT && w->cls)
+        for (Win *o = old->wins; o; o = o->next)
+            if (o->kind == W_FLOAT && o->xid && o->cls && !strcmp(o->cls, w->cls) && o->resizable == w->resizable) {
+                w->xid = o->xid; w->gc = o->gc; w->mapped = o->mapped; w->cursor = o->cursor;
+                w->pix = o->pix; w->pixw = o->pixw; w->pixh = o->pixh;
+                w->x = o->x; w->y = o->y; w->w = o->w; w->h = o->h;
+                w->rx = o->rx; w->ry = o->ry; w->rw = o->rw; w->rh = o->rh;
+                o->xid = 0; o->gc = 0; o->pix = 0;
+                w->layout = true;
+                win_damage_all(w);
+                if (w->title) win_title(w, w->title);
                 break;
             }
     /* i3 hanya mengenal dock atas/bawah; dock samping akan dijadikan selayar

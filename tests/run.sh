@@ -206,6 +206,11 @@ xdotool mousemove $((X+120+38)) $((Y+100)) click 1; sleep .1; is "sudut hasil pu
 A=$(msg get gambar); msg kanvas >/dev/null; sleep .3; B=$(msg get gambar); msg kanvas >/dev/null; sleep .3; is "kanvas ikut state, sekali per perubahan" "$(($(msg get gambar) - B))" 1
 is "kanvas di luar draw() ditolak" "$(msg kanvas2)" false
 xdotool windowsize "$W" 500 300; sleep .4; is "window bisa diubah ukurannya" "$(xdotool getwindowgeometry "$W" | awk '/Geom/{print $2}' | tr -d '\n')" 500x300
+xdotool windowstate --add MAXIMIZED_VERT "$W" 2>/dev/null; xdotool windowstate --add MAXIMIZED_HORZ "$W" 2>/dev/null; sleep .4
+A=$(xdotool getwindowgeometry "$W"); msg reload >/dev/null; sleep .5
+is "window tetap sama setelah reload" "$(xdotool search --onlyvisible --class uji | tail -1) $(xdotool getwindowgeometry "$W")" "$W $A"
+eval "$(xwininfo -id "$W" | awk '/Absolute upper-left X/{print "X="$4} /Absolute upper-left Y/{print "Y="$4}')"
+msg jendela >/dev/null; xdotool mousemove $((X+50)) $((Y+30)) click 1; sleep .2; is "dan masih menerima klik" "$(msg get baris)" 2
 msg tutup >/dev/null; sleep .3; is "WM menutup window" "$(msg get tutup)" ya
 is "callback macet dihentikan" "$(msg macet | cut -c1-5)" error
 is "tetap hidup" "$(msg get json)" ok

@@ -740,6 +740,7 @@ local function cancel_fn(id)
   own(f)
   return f
 end
+y.version = _c.version
 function y.after(sec, fn) return cancel_fn(_c.timer(sec * 1000, fn)) end
 -- langsung jalan sekali, lalu tiap `sec` detik, sejajar jam dinding
 function y.every(sec, fn)
