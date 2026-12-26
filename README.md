@@ -230,6 +230,7 @@ y.media.seekable  y.media.seek(seconds)
 local n = y.notifications   -- n.popups, n.history, n.dnd
 n.timeout = { [0] = 4, [1] = 8, [2] = 0 }              -- seconds per urgency, 0 = stays
 n:dismiss(id)  n:invoke(id, "action-key")  n:clear()
+n:hold(id, true)      -- pause its timer, for example while the pointer is over it; false resumes
 -- each notification: id app summary body urgency icon pixels actions default value time
 
 y.i3.mode .workspaces .connected      y.i3.cmd("...")  y.i3.on("window", fn)

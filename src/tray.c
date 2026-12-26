@@ -188,15 +188,20 @@ void tray_host_gone(xcb_window_t x) {       /* panel ini akan dihancurkan */
 
 void tray_paint(Node *t, cairo_t *cr) {
     if (!composite) return;                 /* ikon tampil sendiri sebagai window anak */
-    (void)t;
+    /* Posisi diambil dari node, bukan dari ic[].x: window ikonnya baru dipindah tray_sync()
+     * setelah bar digambar, jadi ic[].x masih posisi lama dan ikonnya tertinggal di sana. */
+    int x = t->x, y = t->y + (t->h - (int)t->size) / 2;
     for (int i = 0; i < n; i++) {
-        if (!ic[i].shown || ic[i].x == -999) continue;
+        if (!ic[i].shown) continue;
+        int at = x;
+        x += (int)t->size + t->gap;
+        if (ic[i].x == -999) continue;
         /* Pixmap diminta baru tiap kali: server menggantinya saat resize/remap.
          * Bila ikon baru saja hilang, permintaannya gagal tanpa akibat. */
         xcb_pixmap_t p = xcb_generate_id(X.c);
         xcb_composite_name_window_pixmap(X.c, ic[i].w, p);
         cairo_surface_t *s = cairo_xcb_surface_create(X.c, p, ic[i].vis, ic[i].s, ic[i].s);
-        cairo_set_source_surface(cr, s, ic[i].x, ic[i].y);
+        cairo_set_source_surface(cr, s, at, y);
         cairo_paint(cr);
         cairo_set_source_rgb(cr, 0, 0, 0);
         cairo_surface_finish(s);
