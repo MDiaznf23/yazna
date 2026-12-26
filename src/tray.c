@@ -131,12 +131,15 @@ static void dock(xcb_window_t w) {
     xcb_change_save_set(X.c, XCB_SET_MODE_INSERT, w);      /* selamat walau yazna mati mendadak */
     /* latar ParentRelative dengan depth berbeda membuat reparent ditolak server */
     if (depth != X.depth) xcb_change_window_attributes(X.c, w, XCB_CW_BACK_PIXEL, &black);
+    /* Pindahkan dulu, baru redirect. Selama masih anak root, window ini sudah di-redirect
+     * manual oleh compositor (picom), dan permintaan kedua ditolak dengan BadAccess:
+     * ikonnya lalu menimpa panel apa adanya dan latarnya berlubang. */
+    xcb_reparent_window(X.c, w, park(), 0, 0);
     if (composite) {
         xcb_composite_redirect_window(X.c, w, XCB_COMPOSITE_REDIRECT_MANUAL);
         k->dmg = xcb_generate_id(X.c);
         xcb_damage_create(X.c, k->dmg, w, XCB_DAMAGE_REPORT_LEVEL_NON_EMPTY);
     }
-    xcb_reparent_window(X.c, w, park(), 0, 0);
     embedded_notify(k);
     read_info(k);
 }

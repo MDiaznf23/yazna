@@ -44,7 +44,7 @@ local function load_theme(name, out, seen)
   end
   if not idx then return end
   local dirs = {}
-  for sec, body in ("\n" .. idx):gmatch("\n%[([^%]\n]+)%]([^%[]*)") do
+  for sec, body in idx:gmatch("%[([^%]\n]+)%]([^%[]*)") do
     local size = tonumber(body:match("\nSize%s*=%s*(%d+)"))
     if size and (tonumber(body:match("\nScale%s*=%s*(%d+)")) or 1) == 1 then
       local ty = body:match("\nType%s*=%s*(%a+)") or "Threshold"
