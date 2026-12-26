@@ -29,7 +29,7 @@
 #include <lauxlib.h>
 #include <lualib.h>
 
-#define YAZNA_VERSION "0.4.12"
+#define YAZNA_VERSION "0.4.13"
 #define MAX_MON 8
 
 typedef struct Gen Gen;
@@ -123,6 +123,7 @@ struct Node {
     uint8_t type, dir, align, justify, place, plx, ply, ease, cursor;
     bool xf;                             /* punya transformasi (putar/skala/geser) */
     bool spill;                          /* gambarnya atau isinya bisa keluar kotaknya */
+    bool soft_wheel;                     /* on_scroll mengalah kepada y.scroll di atasnya */
     bool clip, scroll_on, markup, tint, cover, shot, uniform;
     int content, maxh;                   /* scroll: panjang isi; maxh: batas tinggi */
     float sh_blur, sh_x, sh_y; cairo_surface_t *sh; int sh_key;
@@ -155,6 +156,7 @@ void   node_arrange(Node *n, int x, int y, int w, int h);
 void   node_damage(Node *n);
 void   node_local(Node *n, double *x, double *y);  /* titik window -> koordinat node (tanpa transformasi) */
 bool   node_scroll(Node *n, float px);  /* true bila posisinya berubah */
+bool   node_in_scroll(Node *n);         /* berada di dalam y.scroll? */
 void   node_reveal(Node *n);
 bool   color_parse(const char *s, float *c);
 void   path_rrect(cairo_t *cr, double x, double y, double w, double h, double r);

@@ -158,6 +158,7 @@ void anim_drop_gen(Gen *g) {
 }
 
 static void touched(Node *n, int prop) {
+    if (prop == P_SCROLL) damage(n);     /* scrollbar-nya ikut bergerak, padahal ia di luar area isi yang bergeser */
     if (prop == P_W || prop == P_H || prop == P_X || prop == P_Y || prop == P_SCROLL) relayout(n); else damage(n);
 }
 static bool moves(int prop) { return prop >= P_ROT && prop <= P_TY; }   /* tempat lamanya juga harus digambar ulang */
@@ -385,6 +386,7 @@ void node_set(lua_State *L, Node *n, const char *k, int vi) {
     else if (IS("cursor")) n->cursor = enum_of(L, k, vi, cursors);
     else if (IS("clip")) { n->clip = lua_toboolean(L, vi); damage(n); }
     else if (IS("scroll")) { n->scroll_on = lua_toboolean(L, vi); if (n->scroll_on) n->clip = true; relayout(n); }
+    else if (IS("soft_wheel")) n->soft_wheel = lua_toboolean(L, vi);
     else if (IS("scroll_to")) { f = num(L, k, vi); set_floats(n, P_SCROLL, &f, 1); }
     else if (IS("uniform")) { n->uniform = lua_toboolean(L, vi); relayout(n); }
     else if (IS("max_height")) LAYOUT(n->maxh, num(L, k, vi));
@@ -620,6 +622,10 @@ static bool scroll_go(Node *n, float to) {
     set_floats(n, P_SCROLL, &to, 1);
     n->trans = t; n->ease = e;
     return true;
+}
+bool node_in_scroll(Node *n) {
+    while ((n = n->parent)) if (n->scroll_on) return true;
+    return false;
 }
 bool node_scroll(Node *n, float px) { return scroll_go(n, scroll_target(n) + px); }
 

@@ -282,6 +282,22 @@ start; msg buka >/dev/null; sleep .3; msg tangkap ya >/dev/null; xdotool key sup
 msg ulang >/dev/null; sleep .2; xdotool type xy; sleep .2
 is "capture menangkap Super, kolom baru menerima ketikan" "$(msg hasil)" "1 SsS- xy"
 stop
+cat >"$T/config.lua" <<'L'
+local y = yazna
+-- roda mouse di atas slider: mengubah nilai, kecuali di dalam y.scroll
+local luar, dalam, isi = 0.5, 0.5
+y.overlay { anchor = "top-left", margin = 0, build = function() return y.column { width = 200, bg = "#000000",
+  y.slider { width = 200, height = 40, value = 0.5, on_change = function(v) luar = v end },
+  y.scroll { height = 100, fg = "#ffffff", padding = { 0, 12, 0, 0 },
+    y.slider { height = 80, value = 0.5, on_change = function(v) dalam = v end }, y.box { height = 300 } } } end }
+y.on("hasil", function() return luar .. " " .. dalam end)
+L
+start; xdotool mousemove 100 20 click 5; sleep .1; xdotool mousemove 100 90; sleep .3
+if command -v import >/dev/null; then A=$(import -window root -crop 8x100+190+40 +repage rgb:- | cksum); fi
+xdotool click 5; sleep .5
+is "roda di atas slider dalam scroll tidak mengubah nilainya" "$(msg hasil)" "0.45 0.5"
+if command -v import >/dev/null; then B=$(import -window root -crop 8x100+190+40 +repage rgb:- | cksum); is "scrollbar ikut bergerak" "$([ "$A" != "$B" ] && echo ya)" ya; fi
+stop
 grep -aE 'runtime error|AddressSanitizer' "$T/log" && fail=1
 [ -n "$BUS" ] && kill "$BUS"
 exit $fail

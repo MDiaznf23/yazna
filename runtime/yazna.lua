@@ -349,7 +349,8 @@ function y.slider(p)
     if change then change(v) end
   end
   p.on_release = function() dragging.on = false; if done then done(last) end end
-  if change and not p.on_scroll then
+  if change and not p.on_scroll then       -- di dalam y.scroll, roda mouse menggulir halamannya, bukan mengubah nilai
+    p.soft_wheel = true
     p.on_scroll = function(e)
       local v = type(value) == "function" and y.untracked(value) or last
       last = math.max(0, math.min(1, (v or 0) + e.dir * 0.05))

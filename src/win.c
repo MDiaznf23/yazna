@@ -619,7 +619,7 @@ static void press(xcb_button_press_event_t *e) {
     int b = e->detail, ev = b >= 4 && b <= 7 ? EV_SCROLL : EV_CLICK;
     bool handled = false;
     Node *n = in ? hit(w->root, e->event_x, e->event_y) : NULL;
-    while (n && n->ev[ev] == LUA_NOREF && !(ev == EV_SCROLL && n->scroll_on && node_scroll(n, b == 4 || b == 6 ? -56 : 56)) && (b != 1 || n->ev[EV_DRAG] == LUA_NOREF)) n = n->parent;
+    while (n && (n->ev[ev] == LUA_NOREF || (ev == EV_SCROLL && n->soft_wheel && node_in_scroll(n))) && !(ev == EV_SCROLL && n->scroll_on && node_scroll(n, b == 4 || b == 6 ? -56 : 56)) && (b != 1 || n->ev[EV_DRAG] == LUA_NOREF)) n = n->parent;
     if (n && b == 1 && n->ev[EV_DRAG] != LUA_NOREF) {
         drag_id = node_id(n); drag_win = w->xid;
         fire(g_gen, drag_id, EV_DRAG, e->event_x, e->event_y, 0);

@@ -127,7 +127,7 @@ Built-in messages: `reload`, `quit`, `stats`.
 | `text { text = "..." }` | Text. Ends with `…` when space runs out, use `wrap = true` + `width` for multiple lines |
 | `image { src = "x.png", width = 24 }` | PNG, JPEG or SVG, scaled down to the displayed size |
 | `icon("firefox", 24)` | Icon from the icon theme (`y.config { icon_theme = "Papirus-Dark" }` forces a theme) |
-| `slider { value = fn, on_change = fn }` | Drag or scroll. `on_done(v)` runs on release |
+| `slider { value = fn, on_change = fn }` | Drag or scroll. Inside a `scroll`, the wheel moves the page instead. `on_done(v)` runs on release |
 | `input { placeholder = "...", on_change = fn, on_submit = fn }` | Text field, only inside a popup. `password = true` hides the text |
 | `tray { size = 18, gap = 8 }` | System tray, use only one. Icon count: `y.wm.tray` |
 | `bar`, `arc` | Progress. `value` is 0..1, `fg` is the fill, `bg` is the track, `thickness` for arc |

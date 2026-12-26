@@ -127,7 +127,7 @@ Message bawaan: `reload`, `quit`, `stats`.
 | `text { text = "..." }` | Teks. Dipotong dengan `…` kalau ruangnya kurang, pakai `wrap = true` + `width` untuk multi-line |
 | `image { src = "x.png", width = 24 }` | PNG, JPEG, atau SVG, di-scale ke ukuran tampilnya |
 | `icon("firefox", 24)` | Icon dari icon theme (`y.config { icon_theme = "Papirus-Dark" }` untuk menentukan theme-nya) |
-| `slider { value = fn, on_change = fn }` | Bisa di-drag dan di-scroll. `on_done(v)` dipanggil saat dilepas |
+| `slider { value = fn, on_change = fn }` | Bisa di-drag dan di-scroll. Di dalam `scroll`, roda mouse menggulir halamannya. `on_done(v)` dipanggil saat dilepas |
 | `input { placeholder = "...", on_change = fn, on_submit = fn }` | Text field, hanya bisa di dalam popup. `password = true` untuk menyembunyikan teks |
 | `tray { size = 18, gap = 8 }` | System tray, cukup satu. Jumlah icon: `y.wm.tray` |
 | `bar`, `arc` | Progress. `value` 0..1, `fg` warna isi, `bg` warna track, `thickness` untuk arc |
