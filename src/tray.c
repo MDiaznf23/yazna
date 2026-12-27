@@ -115,6 +115,19 @@ static void read_info(Icon *k) {
     touch(true);
 }
 
+/* Aplikasi boleh menyembunyikan ikonnya dengan unmap, tanpa mengubah _XEMBED_INFO. Tempatnya harus ikut
+ * hilang. Keadaannya ditanyakan ke server, karena reparent juga mengirim unmap lalu map. */
+static void read_map(Icon *k) {
+    xcb_get_window_attributes_reply_t *a = xcb_get_window_attributes_reply(X.c, xcb_get_window_attributes(X.c, k->w), NULL);
+    if (!a) return;                         /* DestroyNotify menyusul */
+    bool mapped = a->map_state != XCB_MAP_STATE_UNMAPPED;
+    free(a);
+    if (mapped == k->shown) return;
+    k->shown = mapped;
+    k->x = -999;
+    touch(true);
+}
+
 static void dock(xcb_window_t w) {
     for (int i = 0; i < n; i++) if (ic[i].w == w) return;
     if (n == MAX_ICON || !w) return;
@@ -234,17 +247,25 @@ bool tray_event(xcb_generic_event_t *e) {
     case XCB_PROPERTY_NOTIFY: w = ((xcb_property_notify_event_t *)e)->window; break;
     case XCB_CONFIGURE_NOTIFY: w = ((xcb_configure_notify_event_t *)e)->window; break;
     case XCB_REPARENT_NOTIFY: w = ((xcb_reparent_notify_event_t *)e)->window; break;
+    case XCB_UNMAP_NOTIFY: w = ((xcb_unmap_notify_event_t *)e)->window; break;
+    case XCB_MAP_NOTIFY: w = ((xcb_map_notify_event_t *)e)->window; break;
     default: return false;
     }
     for (int i = 0; i < n; i++) {
         if (ic[i].w != w) continue;
         if (t == XCB_DESTROY_NOTIFY) drop(i);
         else if (t == XCB_REPARENT_NOTIFY) {
-            xcb_window_t p = ((xcb_reparent_notify_event_t *)e)->parent;
-            if (p == X.scr->root) drop(i);  /* aplikasi menarik ikonnya sendiri */
+            /* induknya sekarang, bukan yang di event: panelnya bisa sudah berganti lagi sejak itu */
+            xcb_query_tree_reply_t *q = xcb_query_tree_reply(X.c, xcb_query_tree(X.c, w), NULL);
+            if (q && q->parent != host && q->parent != owner) {      /* aplikasi menarik ikonnya sendiri */
+                if (composite) xcb_composite_unredirect_window(X.c, w, XCB_COMPOSITE_REDIRECT_MANUAL);
+                drop(i);
+            }
+            free(q);
         } else if (t == XCB_PROPERTY_NOTIFY) {
             if (((xcb_property_notify_event_t *)e)->atom == X.atom[A_XEMBED_INFO]) read_info(&ic[i]);
-        } else {
+        } else if (t == XCB_UNMAP_NOTIFY || t == XCB_MAP_NOTIFY) read_map(&ic[i]);
+        else {
             xcb_configure_notify_event_t *c = (void *)e;
             if (ic[i].x != -999 && (c->width != ic[i].s || c->height != ic[i].s)) ic[i].x = -999;
         }
