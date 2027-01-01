@@ -263,6 +263,15 @@ Hindari `y.every(1, function() y.spawn("date") end)` karena itu membuat proses b
 - `YAZNA_DEBUG=1` menampilkan error dari X.
 - Gambaran tiap modul ada di bagian atas `src/yazna.h`.
 
+## Dukungan
+
+Yazna gratis dan open source. Kalau bermanfaat buat kamu, kamu bisa mendukung pengembangannya:
+
+- [Trakteer](https://trakteer.id/mdiaznf23)
+- [PayPal](https://www.paypal.com/paypalme/mdiaznf23)
+
+Star dan laporan bug juga sangat membantu.
+
 ## Lisensi
 
 MIT, lihat [LICENSE](LICENSE). Icon di `examples/icons` memakai lisensi Apache 2.0.

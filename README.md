@@ -264,6 +264,15 @@ Avoid `y.every(1, function() y.spawn("date") end)`, it starts a new process ever
 - `YAZNA_DEBUG=1` prints X errors.
 - The module overview is at the top of `src/yazna.h`.
 
+## Support
+
+Yazna is free and open source. If it is useful to you, you can support its development:
+
+- [PayPal](https://www.paypal.com/paypalme/mdiaznf23)
+- [Trakteer](https://trakteer.id/mdiaznf23) (Indonesia)
+
+A star or a bug report helps too.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The icons in `examples/icons` are licensed under Apache 2.0.
