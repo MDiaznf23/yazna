@@ -263,14 +263,17 @@ Hindari `y.every(1, function() y.spawn("date") end)` karena itu membuat proses b
 - `YAZNA_DEBUG=1` menampilkan error dari X.
 - Gambaran tiap modul ada di bagian atas `src/yazna.h`.
 
-## Dukungan
+## Dukung proyek ini
 
-Yazna gratis dan open source. Kalau bermanfaat buat kamu, kamu bisa mendukung pengembangannya:
+Yazna gratis dan open source. Kalau Yazna membantumu membuat desktop sendiri, kamu bisa mentraktir pembuatnya segelas kopi ☕
 
-- [Trakteer](https://trakteer.id/mdiaznf23)
-- [PayPal](https://www.paypal.com/paypalme/mdiaznf23)
+[![Trakteer](https://img.shields.io/badge/Trakteer-mdiaznf23-BE1E2D?style=for-the-badge)](https://trakteer.id/mdiaznf23)
+[![PayPal](https://img.shields.io/badge/PayPal-mdiaznf23-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/mdiaznf23)
 
-Star dan laporan bug juga sangat membantu.
+- **Trakteer** — untuk pendukung di Indonesia (QRIS, e-wallet, transfer bank).
+- **PayPal** — untuk pendukung dari luar negeri.
+
+Dukungan lain juga sangat berarti: beri ⭐ di repo ini, laporkan bug lewat [Issues](https://github.com/MDiaznf23/yazna/issues), atau kirim pull request.
 
 ## Lisensi
 
